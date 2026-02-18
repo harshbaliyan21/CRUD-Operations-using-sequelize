@@ -3,7 +3,10 @@ const usercontroller = require('../controller/usercontroller');
 const router = express.Router();
 
 router.post('/add',usercontroller.addentries);
-router.put('/update/:id',usercontroller.updateentries);
-router.delete('/delete/:id',usercontroller.deleteentries); 
+router.get('/add',usercontroller.getentries);
 
+router.post('/busadd',usercontroller.addbuses);
+router.get('/busget',usercontroller.getbuses);
+
+ 
 module.exports = router;

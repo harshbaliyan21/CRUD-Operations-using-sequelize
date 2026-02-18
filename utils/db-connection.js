@@ -20,16 +20,33 @@ conection.connect((err)=>{
 		name VARCHAR(255) ,
 		email VARCHAR(255)  
 	)`
-
-	conection.query(creationquery,(err,result)=>{
+      conection.query(creationquery,(err,result)=>{
 		if(err)
 		{
 			console.error('Error creating table:', err);
 			conection.end();
 			return;
 		}
-		console.log('Table created successfully');
+		console.log(' User Table created successfully');
 	});
+
+	const creationquery2 = `CREATE TABLE if not exists buses	(
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	bus_number VARCHAR(255) ,
+	available_seats INT  
+)`
+
+conection.query(creationquery2,(err,result)=>{
+	if(err)
+	{
+		console.error('Error creating table:', err);
+		conection.end();
+		return;
+	}
+	console.log(' Bus Table created successfully');
+
+});
+
 });
 
 module.exports = conection;
