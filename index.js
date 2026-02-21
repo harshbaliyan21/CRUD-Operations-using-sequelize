@@ -1,6 +1,10 @@
 const express=require('express');
 const db=require('./utils/db-connection');
 const userRoutes=require('./routes/userroutes');
+
+const studentmodel=require('./models/student');
+
+
 const app=express();
 app.use(express.json());
 
@@ -9,7 +13,12 @@ app.get('/',(req,res)=>{
 });
 app.use('/users',userRoutes);
 
-
-app.listen(3000,()=>{
+db.sync({ force: true }).then(()=>{
+	console.log('Database synchronized successfully');
+	app.listen(3000,()=>{
 	console.log('Server is running on port 3000');
+});
+})
+.catch((err)=>{
+	console.error('Error synchronizing database:',err);
 });
