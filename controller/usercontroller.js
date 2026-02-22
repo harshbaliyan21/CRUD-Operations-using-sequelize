@@ -1,78 +1,80 @@
 const { get } = require('../routes/userroutes');
 const db = require('../utils/db-connection');
+const Student = require('../models/student');
 
-const addentries = (req, res) => {
-	const { name, email, age } = req.body;
-	const query = 'INSERT INTO student (name, email, age) VALUES (?, ?, ?)';
-	db.query(query, [name, email, age], (err, result) => {
-		if (err) {
-			console.error('Error inserting data:', err);	
-			res.status(500).json({ error: 'Failed to add entry' });
-			return;
-		}	
-		res.status(201).json({ message: 'Entry added successfully', id: result.insertId });
-	});
-};
+const addentries = async(req, res) => {
+	 try{
+         const { name, email } = req.body;
+		 const student = await Student.create({
+			 name,
+			email 
+      });
 
-const getentries = (req, res) => {
-	const query = 'SELECT * FROM student';
-	db.query(query, (err, results) => {
-		if (err) {
-			console.error('Error fetching data:', err);
-			res.status(500).json({ error: 'Failed to fetch entries' });
-			return;
-		}
-		res.status(200).json(results);
-	});
+		 res.status(201).json({ message: `Student with name ${name} added successfully` });
+	 }
+	 catch(err) 
+	 { 
+		 res.status(500).json({ error: 'Failed to add student entry' });
+	 }
+	 
+	}
+
+const getentries = async(req, res) => {
+	try {
+		const students = await Student.findAll();
+		res.status(200).json(students);
+	} catch (err) {
+		res.status(500).json({ error: 'Failed to fetch entries' });
+	}
 }
 
-const getentriesbyid = (req, res) => {
+const getentriesbyid = async(req, res) => {
 	const { id } = req.params;
-	const query = 'SELECT * FROM student WHERE id = ?';
-	db.query(query, [id], (err, results) => {
-		if (err) {
-			console.error('Error fetching data:', err);
-			res.status(500).json({ error: 'Failed to fetch entry' });
-			return;
+	try {
+		const student = await Student.findByPk(id);
+		if (!student) {
+			return res.status(404).json({ error: 'Entry not found' });
 		}
-		if (results.length === 0) {
-			res.status(404).json({ error: 'Entry not found' });
-			return;
-		}
-		res.status(200).json(results[0]);
-	});
+		res.status(200).json(student);
+	} catch (err) {
+		res.status(500).json({ error: 'Failed to fetch entry' });
+	}
+	
 }
 
 
-const updateentries = (req, res) => {
-	const { id, name, email, age } = req.body;
-	const query = 'UPDATE student SET name = ?, email = ?, age = ? WHERE id = ?';
-	db.query(query, [name, email, age, id], (err, result) => {
-		if (err) {
-			console.error('Error updating data:', err);
-			res.status(500).json({ error: 'Failed to update entry' });
-			return;
+const updateentries = async(req, res) => {
+	try {
+		const { id } = req.params;
+		const { name, email } = req.body;
+
+		const student = Student.findByPk(id);
+		if (!student) {
+			return res.status(404).json({ error: 'Entry not found' });
 		}
-		if (result.affectedRows === 0) {
-			res.status(404).json({ error: 'Entry not found' });
-			return;
-		}
-		res.status(200).json({ message: 'Entry updated successfully', affectedRows: result.affectedRows });
-	});
+
+		res.status(200).json({ message: `Entry with name ${name} updated successfully` });
+
+  	}
+	catch (err) {
+		res.status(500).json({ error: 'Failed to update entry' });
+	}
 }
 
 
-const deleteentries = (req, res) => {
-	const { id } = req.params;
-	const query = 'DELETE FROM student WHERE id = ?';
-	db.query(query, [id], (err, result) => {
-		if (err) {
-			console.error('Error deleting data:', err);
-			res.status(500).json({ error: 'Failed to delete entry' });
-			return;
+const deleteentries = async(req, res) => {
+	try {
+		const { id } = req.params;
+		const student = await Student.findByPk(id);
+		if (!student) {
+			return res.status(404).json({ error: 'Entry not found' });
 		}
-		res.status(200).json({ message: 'Entry deleted successfully', affectedRows: result.affectedRows });
-	});
+		await student.destroy();
+		res.status(200).json({ message: 'Entry deleted successfully' });
+  	}
+	catch (err) {
+		res.status(500).json({ error: 'Failed to delete entry' });
+	}
 }
 
 
